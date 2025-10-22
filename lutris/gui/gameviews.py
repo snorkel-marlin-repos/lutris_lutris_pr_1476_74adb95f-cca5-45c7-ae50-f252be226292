@@ -14,7 +14,7 @@ from lutris.gui.widgets.utils import get_pixbuf_for_game, BANNER_SIZE, BANNER_SM
 
 from lutris.util import xdgshortcuts
 from lutris.util.log import logger
-from lutris.util.strings import gtk_safe, get_formatted_playtime
+from lutris.util.strings import gtk_safe
 
 (
     COL_ID,
@@ -212,13 +212,9 @@ class GameStore(GObject.Object):
             )
 
         pixbuf = get_pixbuf_for_game(game["slug"], self.icon_type, game["installed"])
-        try:
-            playtime_text = get_formatted_playtime(game["playtime"])
-        except ValueError:
-            # We're all screwed
-            pga.unfuck_playtime(game)
-            playtime_text = game["playtime"] + ":("
-
+        playtime_text = "0.0 hrs"
+        if game["playtime"]:
+            playtime_text = game["playtime"]
         self.store.append(
             (
                 game["id"],
@@ -238,6 +234,7 @@ class GameStore(GObject.Object):
                 playtime_text,
             )
         )
+        # self.sort_view(self.show_installed_first)
 
     def set_icon_type(self, icon_type):
         if icon_type != self.icon_type:
