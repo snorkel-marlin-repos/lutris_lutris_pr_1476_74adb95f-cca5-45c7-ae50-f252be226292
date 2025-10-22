@@ -21,7 +21,7 @@ class RunnerInstallDialog(Dialog):
 
     def __init__(self, title, parent, runner):
         super().__init__(title, parent, 0, ("_OK", Gtk.ResponseType.OK))
-        width, height = (512, 480)
+        width, height = (640, 480)
         self.dialog_size = (width, height)
         self.set_default_size(width, height)
 
@@ -198,10 +198,6 @@ class RunnerInstallDialog(Dialog):
         row[self.COL_INSTALLED] = True
         self.renderer_progress.props.text = ""
         self.installing.pop(row[self.COL_VER])
-        if self.runner == "wine":
-            logger.debug("Clearing wine version cache")
-            from lutris.util.wine.wine import get_wine_versions
-            get_wine_versions.cache_clear()
 
     def on_response(self, _dialog, _response):
         self.destroy()

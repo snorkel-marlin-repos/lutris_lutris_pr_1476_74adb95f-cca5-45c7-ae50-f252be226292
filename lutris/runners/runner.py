@@ -176,7 +176,7 @@ class Runner:
         return runtime.get_env(self.system_config.get("prefer_system_libs", True))
 
     def play(self):
-        """Dummy method, must be implemented by derived runnners."""
+        """Dummy method, must be implemented by derived runners."""
         raise NotImplementedError("Implement the play method in your runner")
 
     def get_run_data(self):
@@ -293,22 +293,20 @@ class Runner:
             )
         if not downloader:
             raise RuntimeError("Missing mandatory downloader for runner %s" % self)
-        opts = {
-            "downloader": downloader,
-            "callback": callback
-        }
+        opts = {}
+        opts["downloader"] = downloader
+        if callback:
+            opts["callback"] = callback
         if "wine" in self.name:
+            version = runner_info["version"]
             opts["merge_single"] = True
-            opts["dest"] = os.path.join(
-                settings.RUNNER_DIR,
-                self.name,
-                "{}-{}".format(runner_info["version"], runner_info["architecture"])
-            )
-
+            dirname = "{}-{}".format(version, runner_info["architecture"])
+            opts["dest"] = os.path.join(settings.RUNNER_DIR, self.name, dirname)
         if self.name == "libretro" and version:
             opts["merge_single"] = False
             opts["dest"] = os.path.join(settings.RUNNER_DIR, "retroarch/cores")
-        self.download_and_extract(runner_info["url"], **opts)
+        url = runner_info["url"]
+        self.download_and_extract(url, **opts)
 
     def download_and_extract(self, url, dest=None, **opts):
         downloader = opts["downloader"]
@@ -325,7 +323,8 @@ class Runner:
             "callback": callback,
         })
 
-    def extract(self, archive=None, dest=None, merge_single=None, callback=None):
+    @staticmethod
+    def extract(archive=None, dest=None, merge_single=None, callback=None):
         if not system.path_exists(archive):
             raise RunnerInstallationError("Failed to extract {}".format(archive))
         try:
@@ -334,12 +333,6 @@ class Runner:
             logger.error("Failed to extract the archive %s file may be corrupt", archive)
             return
         os.remove(archive)
-
-        if self.name == "wine":
-            logger.debug("Clearing wine version cache")
-            from lutris.util.wine.wine import get_wine_versions
-            get_wine_versions.cache_clear()
-
         if callback:
             callback()
 
